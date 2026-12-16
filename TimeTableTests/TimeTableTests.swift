@@ -250,6 +250,24 @@ struct TimeTableTests {
         #expect(viewModel.weekDays().contains { cal.isDate($0, inSameDayAs: saturday) })
     }
 
+    // 2025-03-16은 일요일이다. 일요일에는 막 끝난 주가 아니라 다가오는 주를 이번 주로 본다
+    @Test(arguments: [
+        (day: 10, expectedMonday: 10), // 월
+        (day: 15, expectedMonday: 10), // 토
+        (day: 16, expectedMonday: 17), // 일
+        (day: 17, expectedMonday: 17), // 월
+    ])
+    func goToCurrentWeekShowsUpcomingWeekOnSunday(day: Int, expectedMonday: Int) async throws {
+        let cal = Calendar.current
+        let viewModel = TimetableViewModel()
+        let today = cal.date(from: DateComponents(year: 2025, month: 3, day: day, hour: 23, minute: 30))!
+
+        viewModel.goToCurrentWeek(today: today)
+
+        let monday = cal.date(from: DateComponents(year: 2025, month: 3, day: expectedMonday))!
+        #expect(cal.isDate(viewModel.currentWeekStart, inSameDayAs: monday))
+    }
+
     // MARK: - Helpers
 
     /// 2025-03-11은 화요일이다

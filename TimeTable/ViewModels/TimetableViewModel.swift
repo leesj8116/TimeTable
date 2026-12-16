@@ -6,17 +6,15 @@ final class TimetableViewModel {
     var currentWeekStart: Date
 
     init() {
-        let today = Date()
-        var cal = Calendar(identifier: .iso8601)
-        cal.locale = Locale.current
-        let weekday = cal.component(.weekday, from: today) // Sun=1, Mon=2, Tue=3…Sat=7
-        if weekday == 1 || weekday == 2 {
-            let offset = weekday == 1 ? 2 : 1
-            let nextTuesday = cal.date(byAdding: .day, value: offset, to: today) ?? today
-            currentWeekStart = TimetableViewModel.startOfWeek(for: nextTuesday)
-        } else {
-            currentWeekStart = TimetableViewModel.startOfWeek(for: today)
-        }
+        currentWeekStart = TimetableViewModel.currentWeekStart(for: Date())
+    }
+
+    /// '이번 주'로 보여줄 주의 시작일. 일요일은 영업이 끝난 주 대신 다가오는 주를 이번 주로 본다
+    static func currentWeekStart(for today: Date) -> Date {
+        let cal = Calendar(identifier: .iso8601)
+        let isSunday = cal.component(.weekday, from: today) == 1
+        let base = isSunday ? cal.date(byAdding: .day, value: 1, to: today) ?? today : today
+        return startOfWeek(for: base)
     }
 
     static func startOfWeek(for date: Date) -> Date {
@@ -71,8 +69,8 @@ final class TimetableViewModel {
             .date(byAdding: .weekOfYear, value: 1, to: currentWeekStart) ?? currentWeekStart
     }
 
-    func goToCurrentWeek() {
-        currentWeekStart = TimetableViewModel.startOfWeek(for: Date())
+    func goToCurrentWeek(today: Date = Date()) {
+        currentWeekStart = TimetableViewModel.currentWeekStart(for: today)
     }
 
     func goToWeek(containing date: Date) {
