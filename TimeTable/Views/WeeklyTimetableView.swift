@@ -14,6 +14,8 @@ private enum SheetState: Identifiable {
 }
 
 struct WeeklyTimetableView: View {
+    let viewModel: TimetableViewModel
+
     @Environment(\.modelContext) private var modelContext
     @Environment(HolidayStore.self) private var holidayStore
     @Environment(AppRouter.self) private var router
@@ -21,7 +23,6 @@ struct WeeklyTimetableView: View {
     @Query private var allDayOffs: [DayOff]
     @Query private var allExtraWorkDays: [ExtraWorkDay]
 
-    @State private var viewModel = TimetableViewModel()
     @State private var activeSheet: SheetState?
     @State private var showDayOffConflictAlert = false
     @State private var showMondayConflictAlert = false

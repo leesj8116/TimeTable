@@ -23,12 +23,13 @@ struct AddAppointmentView: View {
     @State private var showError = false
     @State private var errorMessage = ""
 
-    private let initialStartTime: Date
+    // 화면이 열린 채 시간표의 주가 바뀌어도 처음 기준을 유지한다
+    @State private var initialStartTime: Date
 
     init(defaultDate: Date? = nil, viewModel: TimetableViewModel) {
         self.viewModel = viewModel
         let initial = defaultDate ?? AddAppointmentView.defaultStartTime(viewModel: viewModel)
-        initialStartTime = initial
+        _initialStartTime = State(initialValue: initial)
         _startTime = State(initialValue: initial)
         _startMinutes = State(initialValue: TimeSlotHelper.timeOfDayMinutes(for: initial) / 30 * 30)
     }
